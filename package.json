@@ -1,0 +1,44 @@
+{
+  "name": "sound-visualization-lab",
+  "version": "1.0.0",
+  "description": "音场可视化实验 - 实时音频波形图、频谱图和声波干涉图案",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "jest --verbose",
+    "test:server": "jest --verbose tests/server.test.js",
+    "test:visualizer": "jest --verbose tests/visualizer.test.js",
+    "test:coverage": "jest --coverage"
+  },
+  "keywords": [
+    "audio",
+    "visualization",
+    "canvas",
+    "fft",
+    "web-audio-api"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "multer": "^1.4.5-lts.1",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^6.3.4",
+    "jsdom": "^24.0.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": [
+      "**/tests/**/*.test.js"
+    ],
+    "collectCoverageFrom": [
+      "server.js",
+      "public/js/*.js",
+      "!public/js/app.js"
+    ]
+  }
+}

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>音场可视化实验</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🎵 音场可视化实验</h1>
+      <p class="subtitle">实时波形图 · 频谱图 · 声波干涉 · 3D可视化</p>
+      
+      <nav class="mode-tabs">
+        <button class="mode-tab active" data-mode="visualization">🎨 基础可视化</button>
+        <button class="mode-tab" data-mode="interference">🔊 声波干涉实验</button>
+        <button class="mode-tab" data-mode="3d">🧊 3D可视化</button>
+        <button class="mode-tab" data-mode="gallery">🖼 社区展廊</button>
+      </nav>
+    </header>
+
+    <div class="mode-panel" id="visualizationPanel">
+      <div class="controls">
+        <div class="control-group">
+          <button id="startBtn" class="btn primary">🎤 开始麦克风</button>
+          <button id="stopBtn" class="btn secondary" disabled>⏹ 停止</button>
+          <button id="recordBtn" class="btn warning" disabled>⏺ 录制音频</button>
+          <button id="stopRecordBtn" class="btn danger" disabled>⏹ 停止录制</button>
+        </div>
+        
+        <div class="recording-options">
+          <div class="slider-group">
+            <label for="recordFormat">录音格式:</label>
+            <select id="recordFormat" class="preset-select">
+              <option value="">加载中...</option>
+            </select>
+          </div>
+          <div class="slider-group">
+            <label for="recordBitrate">比特率: <span id="bitrateValue">64</span> kbps</label>
+            <input type="range" id="recordBitrate" min="16" max="128" step="8" value="64">
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <label for="fftSize">FFT 大小: <span id="fftSizeValue">1024</span></label>
+          <input type="range" id="fftSize" min="64" max="2048" step="64" value="1024">
+        </div>
+
+        <div class="slider-group">
+          <label for="smoothing">平滑度: <span id="smoothingValue">0.80</span></label>
+          <input type="range" id="smoothing" min="0" max="0.99" step="0.01" value="0.8">
+        </div>
+
+        <div class="preset-group">
+          <input type="text" id="presetName" placeholder="预设名称" class="preset-input">
+          <button id="savePresetBtn" class="btn success">💾 保存预设</button>
+          <select id="presetSelect" class="preset-select">
+            <option value="">加载预设...</option>
+          </select>
+          <button id="deletePresetBtn" class="btn danger">🗑 删除</button>
+        </div>
+      </div>
+
+      <div class="visualizations">
+        <div class="viz-card">
+          <h2>📊 波形图 (Waveform)</h2>
+          <canvas id="waveformCanvas"></canvas>
+        </div>
+
+        <div class="viz-card">
+          <h2>🎼 频谱图 (Spectrum)</h2>
+          <canvas id="spectrumCanvas"></canvas>
+        </div>
+
+        <div class="viz-card full">
+          <h2>🌊 声波干涉图案 (Interference)</h2>
+          <canvas id="interferenceCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="recordings-section">
+        <h3>📁 已录制的音频片段</h3>
+        <div id="recordingsList" class="recordings-list">
+          <p class="empty">暂无录音</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mode-panel" id="interferencePanel" style="display: none;">
+      <div class="controls">
+        <div class="control-group">
+          <button id="startInterferenceBtn" class="btn primary">🔊 开始实验</button>
+          <button id="stopInterferenceBtn" class="btn secondary" disabled>⏹ 停止实验</button>
+        </div>
+        
+        <div class="interference-controls">
+          <div class="slider-group">
+            <label for="freq1">扬声器1频率: <span id="freq1Value">440</span> Hz</label>
+            <input type="range" id="freq1" min="50" max="1000" step="1" value="440">
+          </div>
+          <div class="slider-group">
+            <label for="amp1">扬声器1音量: <span id="amp1Value">0.5</span></label>
+            <input type="range" id="amp1" min="0" max="1" step="0.01" value="0.5">
+          </div>
+          <div class="slider-group">
+            <label for="freq2">扬声器2频率: <span id="freq2Value">550</span> Hz</label>
+            <input type="range" id="freq2" min="50" max="1000" step="1" value="550">
+          </div>
+          <div class="slider-group">
+            <label for="amp2">扬声器2音量: <span id="amp2Value">0.5</span></label>
+            <input type="range" id="amp2" min="0" max="1" step="0.01" value="0.5">
+          </div>
+          <div class="slider-group">
+            <label for="speakerDistance">扬声器间距: <span id="speakerDistValue">300</span> px</label>
+            <input type="range" id="speakerDistance" min="100" max="500" step="10" value="300">
+          </div>
+          <div class="mode-selector">
+            <label>显示模式:</label>
+            <label><input type="radio" name="interferenceMode" value="waves" checked> 波形叠加</label>
+            <label><input type="radio" name="interferenceMode" value="pressure"> 压力分布</label>
+            <label><input type="radio" name="interferenceMode" value="3d"> 3D高度图</label>
+          </div>
+        </div>
+        
+        <div class="viz-card full">
+          <h2>🔬 双扬声器干涉场可视化</h2>
+          <canvas id="interferenceExpCanvas"></canvas>
+          <div class="interference-info">
+            <span id="interferenceInfo">点击开始实验观察驻波和拍频现象</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mode-panel" id="panel3d" style="display: none;">
+      <div class="controls">
+        <div class="control-group">
+          <button id="start3dBtn" class="btn primary">🎤 开始3D可视化</button>
+          <button id="stop3dBtn" class="btn secondary" disabled>⏹ 停止</button>
+        </div>
+        
+        <div class="slider-group">
+          <label for="fftSize3d">FFT 大小: <span id="fftSize3dValue">1024</span></label>
+          <input type="range" id="fftSize3d" min="64" max="2048" step="64" value="1024">
+        </div>
+        
+        <div class="slider-group">
+          <label for="smoothing3d">平滑度: <span id="smoothing3dValue">0.80</span></label>
+          <input type="range" id="smoothing3d" min="0" max="0.99" step="0.01" value="0.8">
+        </div>
+        
+        <div class="slider-group">
+          <label for="rotSpeed">旋转速度: <span id="rotSpeedValue">0.5</span></label>
+          <input type="range" id="rotSpeed" min="0" max="2" step="0.1" value="0.5">
+        </div>
+        
+        <div class="slider-group">
+          <label for="viewAngle">仰角: <span id="viewAngleValue">30</span>°</label>
+          <input type="range" id="viewAngle" min="0" max="80" step="1" value="30">
+        </div>
+        
+        <div class="mode-selector">
+          <label>3D模式:</label>
+          <label><input type="radio" name="viz3dMode" value="bars" checked> 柱状图</label>
+          <label><input type="radio" name="viz3dMode" value="surface"> 曲面图</label>
+          <label><input type="radio" name="viz3dMode" value="spiral"> 螺旋图</label>
+        </div>
+        
+        <div class="control-group">
+          <button id="resetCameraBtn" class="btn secondary">🔄 重置视角</button>
+        </div>
+      </div>
+      
+      <div class="viz-card full">
+        <h2>🧊 3D音频可视化</h2>
+        <canvas id="canvas3d"></canvas>
+        <div class="rotation-hint">💡 拖拽鼠标旋转视角，滚轮缩放</div>
+      </div>
+    </div>
+
+    <div class="mode-panel" id="galleryPanel" style="display: none;">
+      <div class="gallery-header">
+        <h2>🖼 社区可视化作品展廊</h2>
+        <button id="uploadGalleryBtn" class="btn success">⬆ 上传我的作品</button>
+      </div>
+      
+      <div class="gallery-filters">
+        <button class="filter-btn active" data-filter="all">全部</button>
+        <button class="filter-btn" data-filter="waveform">波形图</button>
+        <button class="filter-btn" data-filter="spectrum">频谱图</button>
+        <button class="filter-btn" data-filter="interference">干涉图</button>
+        <button class="filter-btn" data-filter="3d">3D作品</button>
+      </div>
+      
+      <div id="galleryGrid" class="gallery-grid">
+        <p class="empty">展廊加载中...</p>
+      </div>
+    </div>
+
+    <div class="upload-modal" id="uploadModal" style="display: none;">
+      <div class="modal-content">
+        <h3>上传作品到展廊</h3>
+        <div class="form-group">
+          <label>作品标题</label>
+          <input type="text" id="galleryTitle" placeholder="为你的作品命名">
+        </div>
+        <div class="form-group">
+          <label>作品描述</label>
+          <textarea id="galleryDesc" placeholder="描述你的创作"></textarea>
+        </div>
+        <div class="form-group">
+          <label>选择截图 (PNG/JPG，最大5MB)</label>
+          <input type="file" id="galleryFile" accept="image/*">
+        </div>
+        <div class="form-group">
+          <label>作品类型</label>
+          <select id="galleryType">
+            <option value="waveform">波形图</option>
+            <option value="spectrum">频谱图</option>
+            <option value="interference">干涉图</option>
+            <option value="3d">3D作品</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>作者昵称</label>
+          <input type="text" id="galleryAuthor" placeholder="你的名字">
+        </div>
+        <div class="modal-actions">
+          <button id="cancelUploadBtn" class="btn secondary">取消</button>
+          <button id="confirmUploadBtn" class="btn success">上传</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-modal" id="detailModal" style="display: none;">
+      <div class="modal-content large">
+        <button class="close-detail" id="closeDetailBtn">&times;</button>
+        <img id="detailImage" src="" alt="">
+        <div class="detail-info">
+          <h3 id="detailTitle"></h3>
+          <p id="detailDesc"></p>
+          <div class="detail-meta">
+            <span id="detailAuthor"></span>
+            <span id="detailType"></span>
+            <span id="detailDate"></span>
+          </div>
+          <div class="detail-actions">
+            <button id="likeBtn" class="btn secondary">❤️ <span id="likeCount">0</span></button>
+            <button id="downloadBtn" class="btn primary">⬇ 下载</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio-utils.js"></script>
+  <script src="js/visualizer.js"></script>
+  <script src="js/interference-experiment.js"></script>
+  <script src="js/visualizer-3d.js"></script>
+  <script src="js/gallery.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
